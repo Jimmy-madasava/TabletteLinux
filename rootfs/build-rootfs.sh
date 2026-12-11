@@ -1,14 +1,29 @@
 #!/bin/bash
-# Build the Debian bookworm armhf kiosk rootfs into $1 (run as root, needs qemu-user-static + binfmt).
+# Build the Debian bookworm armhf kiosk rootfs into $1 (run as root; needs qemu-user binfmt unless already armhf).
 set -euo pipefail
 R=${1:?usage: build-rootfs.sh <dir>}
 HERE=$(cd "$(dirname "$0")" && pwd)
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 rm -rf "$R"
-debootstrap --arch=armhf --foreign --variant=minbase --components=main,non-free-firmware \
-  --include=systemd,systemd-sysv,udev,dbus,kmod,libpam-systemd,network-manager,wpasupplicant,openssh-server,cage,chromium,fonts-dejavu-core,alsa-utils,bluez,ca-certificates,sudo,iproute2,iputils-ping,less,nano,curl,libgl1-mesa-dri,libegl1,seatd,rfkill,procps,e2fsprogs,xwayland,locales,tzdata,busybox-static,firmware-brcm80211,zstd \
-  bookworm "$R" http://deb.debian.org/debian
-cp /usr/bin/qemu-arm-static "$R/usr/bin/"
+# 1) minimal system (installing everything inside debootstrap trips dconf-service under qemu)
+debootstrap --arch=armhf --foreign --variant=minbase bookworm "$R" http://deb.debian.org/debian
+[ -e /usr/bin/qemu-arm-static ] && cp /usr/bin/qemu-arm-static "$R/usr/bin/" || true
 chroot "$R" /debootstrap/debootstrap --second-stage
+cat > "$R/etc/apt/sources.list" <<S
+deb http://deb.debian.org/debian bookworm main non-free-firmware
+deb http://deb.debian.org/debian-security bookworm-security main non-free-firmware
+deb http://deb.debian.org/debian bookworm-updates main non-free-firmware
+S
+printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
+mount -t proc proc "$R/proc"; trap 'umount "$R/proc" 2>/dev/null || true' EXIT
+# 2) packages
+chroot "$R" apt-get update -qq
+chroot "$R" apt-get install -y --no-install-recommends \
+  systemd systemd-sysv udev dbus kmod libpam-systemd network-manager wpasupplicant openssh-server \
+  cage chromium fonts-dejavu-core alsa-utils bluez ca-certificates sudo iproute2 iputils-ping less nano curl \
+  libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
+  firmware-brcm80211 zstd dbus-user-session libinput-bin
+# 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
 chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo kiosk
 chroot "$R" passwd -l kiosk >/dev/null
@@ -17,7 +32,9 @@ echo rk3288-kiosk > "$R/etc/hostname"
 chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
 chroot "$R" systemctl set-default graphical.target
 chroot "$R" systemctl mask getty@tty1.service
-# per-unit wifi/bt firmware is synced from /data/linux/firmware at boot (fw-sync.service)
+# 4) shrink
+rm -f "$R/usr/sbin/policy-rc.d" "$R/usr/bin/qemu-arm-static"
 chroot "$R" apt-get clean
-rm -rf "$R"/var/lib/apt/lists/* "$R"/usr/share/doc/* "$R"/usr/share/man/* "$R/usr/bin/qemu-arm-static"
+rm -rf "$R"/var/lib/apt/lists/* "$R"/usr/share/doc/* "$R"/usr/share/man/*
+umount "$R/proc" 2>/dev/null || true; trap - EXIT
 du -sh "$R"
