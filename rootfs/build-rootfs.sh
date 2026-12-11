@@ -22,7 +22,7 @@ chroot "$R" apt-get install -y --no-install-recommends \
   systemd systemd-sysv udev dbus kmod libpam-systemd network-manager wpasupplicant openssh-server \
   cage chromium fonts-dejavu-core alsa-utils bluez ca-certificates sudo iproute2 iputils-ping less nano curl \
   libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
-  firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox \
+  firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox systemd-timesyncd bluez-tools \
   xfce4 xfce4-terminal thunar mousepad lightdm lightdm-gtk-greeter xserver-xorg-core xserver-xorg-input-libinput \
   onboard network-manager-gnome policykit-1 dbus-x11 fonts-noto-core
 # 3) our files + users + services
@@ -31,12 +31,14 @@ chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo kiosk
 chroot "$R" passwd -l kiosk >/dev/null
 chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
-chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
+chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service wifi-mac.service systemd-timesyncd.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
 chroot "$R" systemctl enable lightdm.service
 chroot "$R" systemctl set-default kiosk.target   # change with: mode desktop | mode kiosk
 chroot "$R" systemctl mask getty@tty1.service
 # wifi: Debian ships only board-specific nvram files; the AP6212 one is the right generic default
 ln -sf brcmfmac43430-sdio.AP6212.txt "$R/lib/firmware/brcm/brcmfmac43430-sdio.txt"
+# every unit must get its own machine-id (generated at first boot), never the builder's
+: > "$R/etc/machine-id"; rm -f "$R/var/lib/dbus/machine-id"
 # 4) shrink
 rm -f "$R/usr/sbin/policy-rc.d" "$R/usr/bin/qemu-arm-static"
 chroot "$R" apt-get clean
