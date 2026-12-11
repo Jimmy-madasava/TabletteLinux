@@ -1,0 +1,79 @@
+name: build-image
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  KVER: "6.6.164"
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-linux-gnueabihf bc flex bison libssl-dev libelf-dev ccache cpio xz-utils
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ccache
+            linux-${{ env.KVER }}.tar.xz
+          key: kernel-${{ env.KVER }}-${{ hashFiles('kernel/aio.config', 'dts/*.dts') }}
+          restore-keys: kernel-${{ env.KVER }}-
+      - name: build kernel
+        run: |
+          export PATH=/usr/lib/ccache:$PATH
+          scripts/build-kernel.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel
+          path: |
+            dist/zImage
+            dist/rk3288-aio.dtb
+            dist/modules.tar.gz
+  rootfs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: sudo apt-get update && sudo apt-get install -y debootstrap qemu-user-static binfmt-support e2fsprogs zstd cpio
+      - name: build rootfs
+        run: sudo rootfs/build-rootfs.sh /tmp/rootfs
+      - name: pack
+        run: sudo tar -C /tmp/rootfs -czf rootfs.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rootfs
+          path: rootfs.tar.gz
+  image:
+    needs: [kernel, rootfs]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: kernel, path: dist }
+      - uses: actions/download-artifact@v4
+        with: { name: rootfs, path: . }
+      - name: deps
+        run: sudo apt-get update && sudo apt-get install -y e2fsprogs zstd cpio
+      - name: assemble
+        run: |
+          sudo mkdir -p /tmp/rootfs && sudo tar -C /tmp/rootfs -xzf rootfs.tar.gz
+          sudo env DIST=$PWD/dist ROOT=/tmp/rootfs scripts/assemble.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: |
+            dist/boot-linux.img
+            dist/debian.img.zst
+            dist/SHA256SUMS
+      - name: release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/boot-linux.img
+            dist/debian.img.zst
+            dist/SHA256SUMS

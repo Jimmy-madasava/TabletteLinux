@@ -1,0 +1,8 @@
+# never commit vendor/proprietary or per-unit data
+backup*/
+*.img
+*.img.zst
+*.bin
+firmware/
+dist/
+*.log

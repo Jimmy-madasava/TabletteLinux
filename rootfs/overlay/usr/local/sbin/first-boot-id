@@ -1,0 +1,6 @@
+#!/bin/sh
+# unique hostname from the eMMC serial so every unit is distinguishable
+D=/sys/class/mmc_host/mmc0/mmc0:0001
+ID=$(cat $D/serial 2>/dev/null | sed 's/^0x//')
+[ -n "$ID" ] && { echo "kiosk-$ID" > /etc/hostname; hostname "kiosk-$ID"; }
+mkdir -p /var/lib/kiosk && echo "$ID" > /var/lib/kiosk/emmc-serial

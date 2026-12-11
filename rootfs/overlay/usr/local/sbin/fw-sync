@@ -1,0 +1,6 @@
+#!/bin/sh
+S=/data/linux/firmware; D=/lib/firmware/brcm
+[ -d "$S" ] || exit 0
+mkdir -p $D; cp -f $S/brcmfmac* $D/ 2>/dev/null
+[ -f $S/BCM43430A1.hcd ] && { mkdir -p /lib/firmware/brcm; cp -f $S/BCM43430A1.hcd /lib/firmware/brcm/; }
+modprobe -r brcmfmac 2>/dev/null; modprobe brcmfmac 2>/dev/null; exit 0

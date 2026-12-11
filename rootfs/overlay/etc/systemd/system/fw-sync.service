@@ -1,0 +1,8 @@
+[Unit]
+Description=Install per-unit wifi/bt firmware
+Before=NetworkManager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fw-sync
+[Install]
+WantedBy=multi-user.target
