@@ -26,6 +26,8 @@ def rsce(dtb: bytes) -> bytes:
 
 def main(zimage, dtb, initrd, out):
     k, r, s = open(zimage, 'rb').read(), open(initrd, 'rb').read(), rsce(open(dtb, 'rb').read())
+    # the RK loader mis-handles sizes that are not sector aligned: pad (the kernel ignores zero padding after a gzip cpio)
+    k += b'\0' * ((-len(k)) % 512); r += b'\0' * ((-len(r)) % 512)
     h = bytearray(PS)
     h[0:8] = b'ANDROID!'
     h[8:44] = struct.pack('<9I', len(k), KERNEL_ADDR, len(r), RAMDISK_ADDR, len(s), SECOND_ADDR, TAGS_ADDR, PS, 0)

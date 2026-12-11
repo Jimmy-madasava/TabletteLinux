@@ -6,7 +6,10 @@ set -euo pipefail
 DIST=${DIST:-$PWD/dist}; ROOT=${ROOT:?path to built rootfs dir}
 KVER=${KVER:-6.6.164}
 HERE=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$ROOT/lib/modules"; tar -C "$ROOT" -xzf "$DIST/modules.tar.gz"
+# /lib is a symlink to usr/lib in Debian: never let tar replace it, and never keep the builder uid
+tar --keep-directory-symlink --no-same-owner --no-same-permissions -C "$ROOT" -xzf "$DIST/modules.tar.gz"
+chown -R 0:0 "$ROOT/usr/lib/modules" 2>/dev/null || true
+[ -L "$ROOT/lib" ] || { echo "ERROR: /lib is not a symlink anymore"; exit 1; }
 # initramfs: static busybox (from the rootfs, armhf) + our init
 W=$(mktemp -d); mkdir -p $W/{bin,proc,sys,dev,tmp,mnt,newroot}
 cp "$ROOT/bin/busybox" $W/bin/busybox

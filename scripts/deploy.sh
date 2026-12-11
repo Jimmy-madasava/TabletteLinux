@@ -22,6 +22,9 @@ fi
 ( cd "$DIST" && shasum -a 256 -c SHA256SUMS ) || die "checksum mismatch"
 
 say "waiting for tablet (Android, adb)"
+if [ -z "${ANDROID_SERIAL:-}" ] && [ "$(adb devices | grep -cw device)" -gt 1 ]; then
+  adb devices; die "several adb devices connected: unplug the others or set ANDROID_SERIAL=<serial>"
+fi
 A wait-for-device
 A root >/dev/null 2>&1 || true; sleep 3; A wait-for-device
 [ "$(A shell id | grep -c 'uid=0')" = 1 ] || die "no adb root on this tablet"

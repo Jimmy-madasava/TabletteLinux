@@ -17,5 +17,5 @@ make olddefconfig
 make -j"$(nproc)" zImage dtbs modules
 rm -rf "$OUT/modroot"; make modules_install INSTALL_MOD_PATH="$OUT/modroot" >/dev/null
 cp arch/arm/boot/zImage arch/arm/boot/dts/rockchip/rk3288-aio.dtb .config "$OUT/"
-tar -C "$OUT/modroot" -czf "$OUT/modules.tar.gz" .
+tar --owner=0 --group=0 -C "$OUT/modroot" -czf "$OUT/modules.tar.gz" .
 echo "kernel $KVER built into $OUT"
