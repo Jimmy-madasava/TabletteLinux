@@ -17,7 +17,7 @@ cp "$HERE/initramfs-init.sh" $W/init; chmod +x $W/init
 ( cd $W && find . | cpio -o -H newc 2>/dev/null | gzip -9 ) > "$DIST/initramfs.cpio.gz"
 python3 "$HERE/mkboot.py" "$DIST/zImage" "$DIST/rk3288-aio.dtb" "$DIST/initramfs.cpio.gz" "$DIST/boot-linux.img"
 # ext4 image with 30% headroom
-MB=$(( $(du -sm "$ROOT" | cut -f1) * 13 / 10 + 64 ))
+MB=$(( $(du -sm "$ROOT" | cut -f1) * 13 / 10 + 512 ))   # grown to 6G on the tablet at first boot (grow-rootfs.service)
 truncate -s ${MB}M "$DIST/debian.img"
 mke2fs -q -t ext4 -L debian -d "$ROOT" "$DIST/debian.img"
 zstd -T0 -19 -f "$DIST/debian.img" -o "$DIST/debian.img.zst"

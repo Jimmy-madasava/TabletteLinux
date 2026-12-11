@@ -1,0 +1,10 @@
+#!/bin/sh
+# Grow the rootfs image file (on the tablet's userdata) to 6G, then resize the ext4 online. Idempotent.
+IMG=/data/linux/debian.img; WANT=$((6*1024*1024*1024))
+[ -f "$IMG" ] || exit 0
+CUR=$(stat -c %s "$IMG")
+[ "$CUR" -ge "$WANT" ] && exit 0
+FREE=$(df -B1 --output=avail /data | tail -1)
+[ "$FREE" -gt $((WANT - CUR + 2*1024*1024*1024)) ] || { echo "not enough free space on /data"; exit 0; }
+DEV=$(findmnt -n -o SOURCE /)
+truncate -s "$WANT" "$IMG" && losetup -c "$DEV" && resize2fs "$DEV"

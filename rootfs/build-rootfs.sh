@@ -22,14 +22,14 @@ chroot "$R" apt-get install -y --no-install-recommends \
   systemd systemd-sysv udev dbus kmod libpam-systemd network-manager wpasupplicant openssh-server \
   cage chromium fonts-dejavu-core alsa-utils bluez ca-certificates sudo iproute2 iputils-ping less nano curl \
   libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
-  firmware-brcm80211 zstd dbus-user-session libinput-bin
+  firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox
 # 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
 chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo kiosk
 chroot "$R" passwd -l kiosk >/dev/null
 chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
-chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
+chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
 chroot "$R" systemctl set-default graphical.target
 chroot "$R" systemctl mask getty@tty1.service
 # wifi: Debian ships only board-specific nvram files; the AP6212 one is the right generic default

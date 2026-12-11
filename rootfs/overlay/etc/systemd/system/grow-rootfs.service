@@ -1,0 +1,8 @@
+[Unit]
+Description=Grow rootfs image to 6G
+After=local-fs.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/grow-rootfs
+[Install]
+WantedBy=multi-user.target
