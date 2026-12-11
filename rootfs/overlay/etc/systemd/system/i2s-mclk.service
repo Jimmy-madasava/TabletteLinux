@@ -1,0 +1,9 @@
+[Unit]
+Description=Select the programmable audio clock as codec MCLK source (RK3288)
+DefaultDependencies=no
+Before=sysinit.target systemd-udev-trigger.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/i2s-mclk
+[Install]
+WantedBy=sysinit.target

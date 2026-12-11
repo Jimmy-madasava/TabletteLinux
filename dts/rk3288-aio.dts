@@ -356,6 +356,9 @@
 
 &i2s {
 	#sound-dai-cells = <0>;
+	/* the ES8323 only accepts 11.2896/12.288/22.5792/24.576 MHz as MCLK: run the audio clock at 48k x 256 */
+	assigned-clocks = <&cru SCLK_I2S0>;
+	assigned-clock-rates = <12288000>;
 	status = "okay";
 };
 
