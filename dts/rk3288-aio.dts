@@ -147,7 +147,7 @@
 	sound {
 		compatible = "simple-audio-card";
 		simple-audio-card,format = "i2s";
-		simple-audio-card,name = "rockchip,rt5616";
+		simple-audio-card,name = "rockchip,es8323";
 		simple-audio-card,mclk-fs = <256>;
 
 		simple-audio-card,cpu {
@@ -155,7 +155,7 @@
 		};
 
 		simple-audio-card,codec {
-			sound-dai = <&rt5616>;
+			sound-dai = <&es8323>;
 		};
 	};
 };
@@ -318,18 +318,23 @@
 	};
 };
 
-/* Android i2c-2 (ff660000): audio codec rt5616 @1b */
+/* Android i2c-2 (ff660000): the audio codec is an Everest ES8323 at 0x10 (only address that ACKs).
+ * Its register map matches the ES8328/ES8388 family handled by the mainline es8328 driver. */
 &i2c2 {
 	status = "okay";
 
-	rt5616: codec@1b {
-		compatible = "realtek,rt5616";
-		reg = <0x1b>;
+	es8323: codec@10 {
+		compatible = "everest,es8328";
+		reg = <0x10>;
 		clocks = <&cru SCLK_I2S0_OUT>;
-		clock-names = "mclk";
+		DVDD-supply = <&vcca_codec>;
+		AVDD-supply = <&vcca_codec>;
+		PVDD-supply = <&vcca_codec>;
+		IPVDD-supply = <&vcca_codec>;
 		#sound-dai-cells = <0>;
 	};
 };
+
 
 /* Android i2c-4 (ff160000): ILI2511 touch @41 */
 &i2c4 {
