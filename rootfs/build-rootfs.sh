@@ -22,7 +22,7 @@ chroot "$R" apt-get install -y --no-install-recommends \
   systemd systemd-sysv udev dbus kmod libpam-systemd network-manager wpasupplicant openssh-server \
   chromium fonts-dejavu-core alsa-utils bluez ca-certificates sudo iproute2 iputils-ping less nano curl \
   libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
-  firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox systemd-timesyncd bluez-tools \
+  firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox systemd-timesyncd bluez-tools libglib2.0-bin dconf-cli \
   xfce4 xfce4-terminal thunar mousepad lightdm lightdm-gtk-greeter xserver-xorg-core xserver-xorg-input-libinput \
   onboard sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core
 # 3) our files + users + services
@@ -37,6 +37,7 @@ chroot "$R" systemctl set-default kiosk.target   # change with: mode desktop | m
 chroot "$R" systemctl mask getty@tty1.service
 # wifi: Debian ships only board-specific nvram files; the AP6212 one is the right generic default
 ln -sf brcmfmac43430-sdio.AP6212.txt "$R/lib/firmware/brcm/brcmfmac43430-sdio.txt"
+chroot "$R" dconf update   # system-wide defaults for the on-screen keyboard
 # every unit must get its own machine-id (generated at first boot), never the builder's
 : > "$R/etc/machine-id"; rm -f "$R/var/lib/dbus/machine-id"
 # 4) shrink
