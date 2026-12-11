@@ -31,7 +31,7 @@ chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo kiosk
 chroot "$R" passwd -l kiosk >/dev/null
 chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
-chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service wifi-mac.service systemd-timesyncd.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
+chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service wifi-mac.service systemd-timesyncd.service bluetooth.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
 chroot "$R" systemctl enable lightdm.service
 chroot "$R" systemctl set-default kiosk.target   # change with: mode desktop | mode kiosk
 chroot "$R" systemctl mask getty@tty1.service

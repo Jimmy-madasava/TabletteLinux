@@ -36,6 +36,10 @@ losetup /dev/loop1 /mnt/data/linux/debian.img || debugshell "losetup debian.img 
 mount -t ext4 -o rw,noatime /dev/loop1 /newroot || debugshell "cannot mount debian.img"
 [ -e /newroot/lib/systemd/systemd ] || debugshell "no systemd in debian.img"
 
+# per-unit firmware (Bluetooth patch taken from the tablet'"'"'s own Android) must exist BEFORE the kernel
+# initialises the controller, i.e. before systemd starts: copy it into the new root now
+mkdir -p /newroot/lib/firmware/brcm
+cp /mnt/data/linux/firmware/*.hcd /newroot/lib/firmware/brcm/ 2>/dev/null
 mkdir -p /newroot/data /newroot/proc /newroot/sys /newroot/dev
 mount --move /mnt/data /newroot/data 2>/dev/null || true
 umount /proc /sys 2>/dev/null

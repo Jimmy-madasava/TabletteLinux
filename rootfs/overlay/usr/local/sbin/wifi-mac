@@ -1,11 +1,22 @@
 #!/bin/sh
 # brcmfmac has no MAC in nvram and picks a random one at each boot. The module's real MAC is the
 # Bluetooth address minus 1 (matches what Android reports). Use it so DHCP leases / MAC filters are stable.
-for i in $(seq 1 40); do hciconfig hci0 >/dev/null 2>&1 && break; sleep 0.5; done
-BD=$(hciconfig hci0 2>/dev/null | awk '/BD Address/{print $3}')
-[ -n "$BD" ] || exit 0
-OLD=$(echo "$BD" | tr -d ':')
-NEW=$(printf '%012X' $(( 0x$OLD - 1 )) | sed 's/../&:/g; s/:$//')
+# the controller reports AA:AA:AA:AA:AA:AA until its firmware patch is loaded: wait for the real address
+BD=""
+for i in $(seq 1 60); do
+  BD=$(hciconfig hci0 2>/dev/null | awk '/BD Address/{print $3}')
+  case "$BD" in ""|AA:AA:AA:AA:AA:AA|00:00:00:00:00:00) BD=""; sleep 0.5;; *) break;; esac
+done
+if [ -n "$BD" ]; then
+  OLD=$(echo "$BD" | tr -d ':')
+  NEW=$(printf '%012X' $(( 0x$OLD - 1 )) | sed 's/../&:/g; s/:$//')
+else
+  # fallback: locally-administered MAC derived from the eMMC serial (unique per tablet, stable)
+  SER=$(sed 's/^0x//' /sys/class/mmc_host/mmc0/mmc0:*/serial 2>/dev/null | head -n1)
+  [ -n "$SER" ] || { echo "no BD address and no eMMC serial, keeping the random MAC"; exit 0; }
+  H=$(printf '%08X' 0x$SER)
+  NEW=$(echo "02:00:$H" | sed 's/\(.\{2\}\)\(.\{2\}\)\(.\{2\}\)\(.\{2\}\)$/\1:\2:\3:\4/; s/02:00:\(..\)/02:00:\1/')
+fi
 for i in $(seq 1 40); do [ -e /sys/class/net/wlan0 ] && break; sleep 0.5; done
 [ -e /sys/class/net/wlan0 ] || exit 0
 ip link set dev wlan0 down 2>/dev/null; ip link set dev wlan0 address "$NEW" && echo "wlan0 MAC set to $NEW"
