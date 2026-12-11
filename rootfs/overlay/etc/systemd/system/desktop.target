@@ -1,0 +1,6 @@
+[Unit]
+Description=Desktop mode (XFCE)
+Requires=graphical.target
+After=graphical.target
+Conflicts=kiosk.target
+AllowIsolate=yes

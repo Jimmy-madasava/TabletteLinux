@@ -1,0 +1,10 @@
+#!/bin/sh
+# mode kiosk|desktop [--now]   |   mode status
+case "$1" in
+  kiosk|desktop)
+    systemctl set-default "$1.target"
+    [ "$2" = "--now" ] && systemctl isolate "$1.target"
+    echo "default boot mode: $1" ;;
+  status) echo "default: $(systemctl get-default)"; systemctl is-active kiosk.service lightdm.service 2>/dev/null | paste -sd' ' ;;
+  *) echo "usage: mode kiosk|desktop [--now]   |   mode status"; exit 1 ;;
+esac

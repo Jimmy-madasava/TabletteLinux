@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Onboard (virtual keyboard)
+Exec=onboard
+X-GNOME-Autostart-enabled=true

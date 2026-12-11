@@ -1,0 +1,7 @@
+[Unit]
+Description=Kiosk mode (fullscreen browser)
+Requires=multi-user.target
+After=multi-user.target
+Wants=kiosk.service
+Conflicts=desktop.target
+AllowIsolate=yes
