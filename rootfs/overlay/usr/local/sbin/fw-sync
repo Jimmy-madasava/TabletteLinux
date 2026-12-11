@@ -1,6 +1,5 @@
 #!/bin/sh
-S=/data/linux/firmware; D=/lib/firmware/brcm
-[ -d "$S" ] || exit 0
-mkdir -p $D; cp -f $S/brcmfmac* $D/ 2>/dev/null
+# Wi-Fi uses Debian's own firmware (firmware-brcm80211). Only the Bluetooth patch (.hcd) comes from the tablet.
+S=/data/linux/firmware
 [ -f $S/BCM43430A1.hcd ] && { mkdir -p /lib/firmware/brcm; cp -f $S/BCM43430A1.hcd /lib/firmware/brcm/; }
-modprobe -r brcmfmac 2>/dev/null; modprobe brcmfmac 2>/dev/null; exit 0
+exit 0

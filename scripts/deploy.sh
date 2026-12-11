@@ -57,9 +57,6 @@ fi
 
 say "firmware from this tablet's Android (wifi/bt)"
 F=$(mktemp -d)
-for pair in "fw_bcm43438a1.bin:brcmfmac43430-sdio.bin" "nvram_ap6212a.txt:brcmfmac43430-sdio.txt" \
-            "fw_bcm43438a0.bin:brcmfmac43430a0-sdio.bin" "nvram_ap6212.txt:brcmfmac43430a0-sdio.txt"; do
-  A pull "/system/etc/firmware/${pair%%:*}" "$F/${pair##*:}" >/dev/null || true; done
 A pull /system/vendor/firmware/bcm43438a1.hcd "$F/BCM43430A1.hcd" >/dev/null || true
 A shell mkdir -p /data/linux/firmware
 for f in "$F"/*; do [ -f "$f" ] && A push "$f" /data/linux/firmware/ >/dev/null; done

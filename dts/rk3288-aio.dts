@@ -425,11 +425,8 @@
 	brcmf: wifi@1 {
 		compatible = "brcm,bcm4329-fmac";
 		reg = <1>;
-		interrupt-parent = <&gpio4>;
-		interrupts = <RK_PD6 IRQ_TYPE_LEVEL_HIGH>;	/* host_wake_irq pin 30 */
-		interrupt-names = "host-wake";
-		pinctrl-names = "default";
-		pinctrl-0 = <&wifi_host_wake>;
+		/* no OOB interrupt: SDIO in-band irq (cap-sdio-irq). The vendor host_wake pin
+		 * (GPIO4_D6) is only for wake-on-wlan and did not signal ioctl replies. */
 	};
 };
 
