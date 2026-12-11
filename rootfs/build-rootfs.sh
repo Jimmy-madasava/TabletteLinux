@@ -20,11 +20,11 @@ mount -t proc proc "$R/proc"; trap 'umount "$R/proc" 2>/dev/null || true' EXIT
 chroot "$R" apt-get update -qq
 chroot "$R" apt-get install -y --no-install-recommends \
   systemd systemd-sysv udev dbus kmod libpam-systemd network-manager wpasupplicant openssh-server \
-  cage chromium fonts-dejavu-core alsa-utils bluez ca-certificates sudo iproute2 iputils-ping less nano curl \
+  chromium fonts-dejavu-core alsa-utils bluez ca-certificates sudo iproute2 iputils-ping less nano curl \
   libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
   firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox systemd-timesyncd bluez-tools \
   xfce4 xfce4-terminal thunar mousepad lightdm lightdm-gtk-greeter xserver-xorg-core xserver-xorg-input-libinput \
-  onboard network-manager-gnome policykit-1 dbus-x11 fonts-noto-core
+  onboard sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core
 # 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
 chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo kiosk

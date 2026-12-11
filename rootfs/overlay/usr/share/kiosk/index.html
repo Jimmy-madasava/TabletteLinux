@@ -1,3 +1,7 @@
-<!doctype html><meta charset=utf-8><title>Kiosk</title>
-<body style="margin:0;background:#101820;color:#fff;font:48px sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center">
-<div>RK3288 kiosk ready<br><small style="font-size:24px">edit /etc/kiosk/kiosk.conf (URL=...)</small></div>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kiosk</title>
+<body style="margin:0;background:#101820;color:#fff;font:36px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:24px;text-align:center">
+<div>RK3288 kiosk ready</div>
+<input id=t placeholder="Touchez ici : le clavier doit apparaître" style="font-size:36px;padding:12px;width:70%;border-radius:8px;border:0">
+<div id=echo style="font-size:24px;opacity:.7"></div>
+<script>t.oninput=()=>echo.textContent='saisi : '+t.value</script>
+<small style="font-size:20px;opacity:.5">edit /etc/kiosk/kiosk.conf (URL=...)</small>
