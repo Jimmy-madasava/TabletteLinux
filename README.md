@@ -39,6 +39,10 @@ adb reboot recovery                        # starts Linux; reboot normally for A
 Wi-Fi/Bluetooth firmware is **not** redistributed here: `deploy.sh` copies it from the tablet's own
 Android into `/data/linux/firmware`, and the image installs it at boot.
 
+## Storage
+The Debian image is a sparse file on the tablet's `userdata` (shared with Android). `grow-rootfs` enlarges it at boot to
+all the free space minus a 4 GiB margin kept for Android (never shrinks, never repartitions). E.g. a 32 GB tablet gets ~18 GiB.
+
 ## Boot mode
 The image boots the **XFCE desktop** by default. Switch with `mode kiosk` or `mode desktop` (add `--now` to switch immediately).
 

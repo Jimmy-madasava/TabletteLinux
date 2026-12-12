@@ -41,9 +41,10 @@ A shell mount | grep -q ' /data ext4 ' || die "/data is not ext4"
 ID=$(A shell 'cat /sys/class/mmc_host/mmc0/mmc0:*/serial' | tr -d '\r\n')
 [ -n "$ID" ] || die "cannot read eMMC serial"
 echo "tablet eMMC serial: $ID   userdata=$UD"
-NEED=$(( $(stat -f %z "$DIST/debian.img.zst" 2>/dev/null || stat -c %s "$DIST/debian.img.zst") * 4 / 1024 ))
+NEED=$(( $(stat -f %z "$DIST/debian.img.zst" 2>/dev/null || stat -c %s "$DIST/debian.img.zst") * 7 / 1024 ))   # decompressed image is ~6x the .zst; in KiB
 FREE=$(A shell df /data | tail -1 | tr -s ' ' | cut -d' ' -f4 | tr -d '\r')
-echo "free on /data: ${FREE:-?}"
+echo "free on /data: ${FREE:-?} KiB (need ~$NEED KiB)"
+[ "${FREE:-0}" -gt "$NEED" ] || die "not enough free space on /data"
 
 B=backups/$ID; mkdir -p "$B"
 ALREADY=$(A shell '[ -f /data/linux/.deployed ] && echo yes || echo no' | tr -d '\r')

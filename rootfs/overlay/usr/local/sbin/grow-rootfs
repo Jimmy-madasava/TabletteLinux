@@ -1,10 +1,20 @@
 #!/bin/sh
-# Grow the rootfs image file (on the tablet's userdata) to 6G, then resize the ext4 online. Idempotent.
-IMG=/data/linux/debian.img; WANT=$((6*1024*1024*1024))
+# Grow the rootfs image file (on the tablet's userdata, shared with Android) as large as safely possible, then resize the
+# ext4 online. Idempotent: it only ever grows the file. The image is sparse, so it only uses what Linux really writes.
+# Android lives on the same partition and needs room to run: keep MARGIN free for it even if the Linux image fills up.
+IMG=/data/linux/debian.img
+MIN=$((6*1024*1024*1024)); MARGIN=$((4*1024*1024*1024)); STEP=$((1024*1024*1024))
 [ -f "$IMG" ] || exit 0
 CUR=$(stat -c %s "$IMG")
+TOTAL=$(df -B1 --output=size /data | tail -1 | tr -d ' ')
+USED=$(df -B1 --output=used /data | tail -1 | tr -d ' ')
+ALLOC=$(du -B1 "$IMG" | cut -f1)                      # blocks the image really occupies
+OTHERS=$((USED - ALLOC))                              # Android data + anything else on userdata
+WANT=$(( (TOTAL - OTHERS - MARGIN) / STEP * STEP ))   # whole GiB
+[ "$WANT" -lt "$MIN" ] && WANT=$MIN
 [ "$CUR" -ge "$WANT" ] && exit 0
-FREE=$(df -B1 --output=avail /data | tail -1)
-[ "$FREE" -gt $((WANT - CUR + 2*1024*1024*1024)) ] || { echo "not enough free space on /data"; exit 0; }
+FREE=$(df -B1 --output=avail /data | tail -1 | tr -d ' ')
+[ "$FREE" -gt $((2*1024*1024*1024)) ] || { echo "not enough free space on /data"; exit 0; }
 DEV=$(findmnt -n -o SOURCE /)
+echo "growing $IMG from $((CUR/STEP)) GiB to $((WANT/STEP)) GiB"
 truncate -s "$WANT" "$IMG" && losetup -c "$DEV" && resize2fs "$DEV"
