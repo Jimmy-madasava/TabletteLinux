@@ -36,6 +36,13 @@ Android with `adb root` is required. Connect **one tablet at a time** (they shar
 ./scripts/deploy.sh --release latest      # checks, backup, firmware from the tablet, push, write, verify
 adb reboot recovery                        # starts Linux; reboot normally for Android
 ```
+### Linux as the default boot (optional)
+`./scripts/deploy.sh --release latest --default` additionally writes Linux into `boot` (the original boot image is saved to
+`backups/<serial>/boot.img` first, with its checksum, and a copy is kept on the tablet in `/data/linux`). The tablet then
+starts Linux by itself and Android no longer starts.
+To go back to Android: run `android-boot` as root on the tablet (it only shows its plan; `android-boot --yes` writes,
+verifies and tells you to reboot), or `scripts/restore.sh <serial>` from a tablet that still boots Android.
+
 Wi-Fi/Bluetooth firmware is **not** redistributed here: `deploy.sh` copies it from the tablet's own
 Android into `/data/linux/firmware`, and the image installs it at boot.
 

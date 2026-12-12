@@ -1,13 +1,15 @@
 #!/bin/bash
 # Install the Linux image on ONE tablet (double boot: Android stays intact).
-#   ./scripts/deploy.sh [--dist DIR] [--release TAG|latest] [--boot]
+#   ./scripts/deploy.sh [--dist DIR] [--release TAG|latest] [--boot] [--default]
+#   --default  also make Linux the DEFAULT boot (writes `boot`, original saved first). Android is then restored on the
+#              tablet with `android-boot` (run as root on the Linux side), or with scripts/restore.sh from Android.
 # Connect tablets one at a time (they all report the same adb serial).
 # Writes only: partition `recovery` (backed up first) and files under /data/linux.
 set -euo pipefail
 REPO=${REPO:-tsiresymila1/rk3288-aio-linux}
-DIST=./dist; REL=""; BOOT=0
+DIST=./dist; REL=""; BOOT=0; DEFAULT=0
 while [ $# -gt 0 ]; do case $1 in
-  --dist) DIST=$2; shift 2;; --release) REL=$2; shift 2;; --boot) BOOT=1; shift;; *) echo "unknown $1"; exit 2;; esac; done
+  --dist) DIST=$2; shift 2;; --release) REL=$2; shift 2;; --boot) BOOT=1; shift;; --default) DEFAULT=1; shift;; *) echo "unknown $1"; exit 2;; esac; done
 say() { printf '\n== %s\n' "$*"; }
 die() { echo "ABORT: $*" >&2; exit 1; }
 A() { adb "$@"; }
@@ -80,5 +82,30 @@ A exec-out "dd if=/dev/block/mmcblk0p6 bs=1048576 count=$(( N / 1048576 + 1 )) 2
 WANT=$(shasum -a 256 "$DIST/boot-linux.img" | cut -d' ' -f1)
 [ "$(cat "$B/readback.sha")" = "$WANT" ] || die "recovery read-back mismatch! restore with scripts/restore.sh $ID"
 echo "$(date -u +%FT%TZ) deployed $(cat "$DIST/SHA256SUMS" | tr '\n' ' ')" >> "$B/deploy.log"
-say "OK. Android is untouched. Boot Linux with:  adb reboot recovery"
-[ "$BOOT" = 1 ] && A reboot recovery || true
+if [ "$DEFAULT" = 1 ]; then
+  say "making Linux the default boot (partition boot; the original is saved first)"
+  BP=$(A shell 'readlink /dev/block/platform/*/by-name/boot' | tr -d '\r')
+  [ "$BP" = /dev/block/mmcblk0p5 ] || die "boot is '$BP', expected mmcblk0p5"
+  BSZ=$(A shell cat /sys/block/mmcblk0/mmcblk0p5/size | tr -d '\r')
+  [ "$BSZ" = 65536 ] || die "boot partition size $BSZ sectors, expected 65536"
+  HAVE=$(A shell '[ -f /data/linux/.default-boot ] && echo yes || echo no' | tr -d '\r')
+  if [ "$HAVE" = yes ]; then echo "already default-booting Linux: keeping the existing original-boot backup"
+  else
+    [ -f "$B/boot.img" ] || { A exec-out "dd if=/dev/block/mmcblk0p5 bs=1048576 2>/dev/null" > "$B/boot.img"
+      [ "$(stat -f %z "$B/boot.img" 2>/dev/null || stat -c %s "$B/boot.img")" = 33554432 ] || die "boot backup size wrong"
+      shasum -a 256 "$B/boot.img" > "$B/boot.img.sha256"; chmod 444 "$B/boot.img"; }
+    # keep a copy on the tablet so Linux itself can put Android back (android-boot)
+    A push "$B/boot.img" /data/linux/android-boot.img >/dev/null
+    A push "$B/boot.img.sha256" /data/linux/android-boot.img.sha256 >/dev/null
+  fi
+  A push "$DIST/boot-linux.img" /data/local/tmp/boot-linux.img >/dev/null
+  A shell "dd if=/data/local/tmp/boot-linux.img of=/dev/block/mmcblk0p5 bs=1048576; sync; rm /data/local/tmp/boot-linux.img; touch /data/linux/.default-boot" >/dev/null 2>&1
+  A exec-out "dd if=/dev/block/mmcblk0p5 bs=1048576 count=$(( N / 1048576 + 1 )) 2>/dev/null" | head -c "$N" | shasum -a 256 | cut -d' ' -f1 > "$B/readback-boot.sha"
+  [ "$(cat "$B/readback-boot.sha")" = "$WANT" ] || die "boot read-back mismatch! restore with scripts/restore.sh $ID (or Loader mode)"
+  echo "$(date -u +%FT%TZ) default-boot enabled" >> "$B/deploy.log"
+  say "OK. Linux is now the default boot. Android is restored with:  android-boot  (on the tablet), then reboot."
+  [ "$BOOT" = 1 ] && A reboot || true
+else
+  say "OK. Android is untouched. Boot Linux with:  adb reboot recovery"
+  [ "$BOOT" = 1 ] && A reboot recovery || true
+fi

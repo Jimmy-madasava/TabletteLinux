@@ -1,0 +1,26 @@
+#!/bin/sh
+# android-boot [--yes]   Put the original Android boot image back so the tablet boots Android again.
+# deploy.sh --default saved it as /data/linux/android-boot.img. Without --yes this only shows the plan (nothing is written).
+# The partition position is read from the Rockchip parameter block (LBA 0x2000), like the initramfs does for userdata,
+# because offsets differ between units. mtdparts offsets are relative to that block.
+IMG=/data/linux/android-boot.img
+[ -f "$IMG" ] || { echo "no $IMG (it is saved by deploy.sh --default)"; exit 1; }
+dd if=/dev/mmcblk0 of=/tmp/parm bs=512 skip=8192 count=32 2>/dev/null
+SPEC=$(tr '\000-\037\177-\377' ' ' < /tmp/parm | grep -o '0x[0-9A-Fa-f]*@0x[0-9A-Fa-f]*(boot)' | head -n1)
+[ -n "$SPEC" ] || { echo "boot partition not found in the parameter block"; exit 1; }
+S1=${SPEC%%@*}; R=${SPEC#*@}; O1=${R%%(*}
+SIZE=$((S1)); OFF=$((O1)); ABS=$((OFF + 8192))
+BYTES=$(stat -c %s "$IMG")
+[ "$BYTES" -eq $(( SIZE * 512 )) ] || { echo "image is $BYTES bytes, the partition is $(( SIZE * 512 )): incomplete or wrong file, refusing"; exit 1; }
+if [ -f "$IMG.sha256" ]; then
+  [ "$(sha256sum "$IMG" | cut -d" " -f1)" = "$(cut -d" " -f1 "$IMG.sha256")" ] || { echo "checksum mismatch on $IMG, refusing"; exit 1; }
+fi
+[ "$(dd if="$IMG" bs=1 count=4 2>/dev/null)" = "KRNL" ] || [ "$(dd if="$IMG" bs=1 count=8 2>/dev/null)" = "ANDROID!" ] || { echo "$IMG is not a boot image"; exit 1; }
+echo "boot partition: sectors $ABS..$((ABS + SIZE - 1)) of /dev/mmcblk0 ($((SIZE / 2048)) MiB)"
+echo "image: $IMG ($BYTES bytes)"
+echo "now at that position: $(dd if=/dev/mmcblk0 bs=512 skip=$ABS count=1 2>/dev/null | dd bs=1 count=8 2>/dev/null | tr -c '[:print:]' '.')"
+[ "$1" = --yes ] || { echo "dry run: nothing written. Run 'android-boot --yes' to restore Android."; exit 0; }
+dd if="$IMG" of=/dev/mmcblk0 bs=512 seek=$ABS conv=notrunc 2>/dev/null && sync || { echo "write failed"; exit 1; }
+cmp -n "$BYTES" "$IMG" /dev/mmcblk0 -i 0:$((ABS * 512)) 2>/dev/null || { echo "READ-BACK MISMATCH: do not reboot, retry"; exit 1; }
+rm -f /data/linux/.default-boot /data/linux/android-boot.img.sha256
+echo "Android boot image restored and verified. Reboot to start Android (Linux: adb reboot recovery)."
