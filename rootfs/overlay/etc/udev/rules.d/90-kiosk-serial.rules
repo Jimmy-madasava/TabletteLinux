@@ -1,0 +1,4 @@
+# USB-serial adapters and CDC-ACM devices (ticket kiosk): readable by the kiosk user (group dialout).
+SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", GROUP="dialout", MODE="0660"
+# Stable name for a given adapter: copy the line below, set the real idVendor/idProduct (lsusb) and uncomment.
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="kiosque"

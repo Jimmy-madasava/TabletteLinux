@@ -27,7 +27,7 @@ chroot "$R" apt-get install -y --no-install-recommends \
   onboard sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core
 # 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
-chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo kiosk
+chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo,dialout kiosk
 chroot "$R" passwd -l kiosk >/dev/null
 chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
