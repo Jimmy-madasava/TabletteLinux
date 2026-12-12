@@ -1,0 +1,18 @@
+--- a/sound/soc/codecs/es8328.c	2026-12-12 22:39:35
++++ b/sound/soc/codecs/es8328.c	2026-12-12 22:39:35
+@@ -447,9 +447,12 @@
+ 
+ static int es8328_mute(struct snd_soc_dai *dai, int mute, int direction)
+ {
+-	return snd_soc_component_update_bits(dai->component, ES8328_DACCONTROL3,
+-			ES8328_DACCONTROL3_DACMUTE,
+-			mute ? ES8328_DACCONTROL3_DACMUTE : 0);
++	/*
++	 * RK3288 AIO tablets: the ES8323 stops answering on I2C (SDA held low, bus wedged) when it is accessed right after
++	 * the I2S bit clock starts or stops, which is exactly when ASoC calls this. The DAC powers up unmuted (DACMUTE=0 after
++	 * reset), so do not touch the register at stream start/stop; the DAPM power sequencing already ramps the outputs.
++	 */
++	return 0;
+ }
+ 
+ static int es8328_startup(struct snd_pcm_substream *substream,

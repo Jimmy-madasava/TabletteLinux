@@ -23,7 +23,7 @@ jobs:
           path: |
             ~/.cache/ccache
             linux-${{ env.KVER }}.tar.xz
-          key: kernel-${{ env.KVER }}-${{ hashFiles('kernel/aio.config', 'dts/*.dts') }}
+          key: kernel-${{ env.KVER }}-${{ hashFiles('kernel/aio.config', 'kernel/patches/*.patch', 'dts/*.dts') }}
           restore-keys: kernel-${{ env.KVER }}-
       - name: build kernel
         run: |
