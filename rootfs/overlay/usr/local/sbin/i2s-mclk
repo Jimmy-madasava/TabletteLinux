@@ -2,4 +2,8 @@
 # RK3288: i2s0_clkout (the codec MCLK pin) defaults to the fixed 12 MHz crystal (xin12m). The ES8323 needs 12.288 MHz,
 # which only the programmable audio divider (i2s_pre) can make. CRU CLKSEL_CON(4) bit 12: 0 = i2s_pre, 1 = xin12m.
 # Rockchip registers use bit 28 (=16+12) as the write-enable for bit 12, so this touches nothing else.
-exec /bin/busybox devmem 0xff760070 32 0x10000000
+/bin/busybox devmem 0xff760070 32 0x10000000
+# The codec holds SCL low (clock stretching) while MCLK is absent, which wedges the I2C2 bus on the first access.
+# CRU CLKGATE_CON(4) bits 0-3 gate the audio clock chain (i2s_src, i2s_frac, sclk_i2s0, i2s0_clkout): open them
+# before the codec is probed (write-enable bits 16-19, value 0 = ungated).
+exec /bin/busybox devmem 0xff760170 32 0x000f0000

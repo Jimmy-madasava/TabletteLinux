@@ -48,4 +48,4 @@ device (`/dev/cu.usbmodem*`).
 
 ## Status
 Kernel, DTS, display, boot chain: validated on hardware. Debian/kiosk image: being validated.
-Not yet done: audio, suspend, making Linux the default boot.
+Audio (ES8323): the codec holds I2C SCL low while its MCLK is absent, which wedged the bus on the first access after a reboot; `i2s-mclk` now opens the audio clock gates before the codec probe. Not yet done: suspend; a true power-on (cold) boot of the audio fix still to be validated.
