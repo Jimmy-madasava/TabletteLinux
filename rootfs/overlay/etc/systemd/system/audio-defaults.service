@@ -1,0 +1,8 @@
+[Unit]
+Description=Default ALSA mixer settings (ES8323)
+After=sound.target systemd-udev-settle.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/audio-defaults
+[Install]
+WantedBy=multi-user.target
