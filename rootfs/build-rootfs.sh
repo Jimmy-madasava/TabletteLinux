@@ -33,7 +33,7 @@ chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
 chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service wifi-mac.service systemd-timesyncd.service bluetooth.service i2s-mclk.service audio-defaults.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
 chroot "$R" systemctl enable lightdm.service
-chroot "$R" systemctl set-default kiosk.target   # change with: mode desktop | mode kiosk
+chroot "$R" systemctl set-default desktop.target   # change with: mode kiosk | mode desktop
 chroot "$R" systemctl mask getty@tty1.service
 # wifi: Debian ships only board-specific nvram files; the AP6212 one is the right generic default
 ln -sf brcmfmac43430-sdio.AP6212.txt "$R/lib/firmware/brcm/brcmfmac43430-sdio.txt"
