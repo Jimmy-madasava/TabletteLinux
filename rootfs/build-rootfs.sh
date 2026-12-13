@@ -24,7 +24,8 @@ chroot "$R" apt-get install -y --no-install-recommends \
   libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
   firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox systemd-timesyncd bluez-tools libglib2.0-bin dconf-cli \
   xfce4 xfce4-terminal thunar mousepad lightdm lightdm-gtk-greeter xserver-xorg-core xserver-xorg-input-libinput \
-  onboard sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core
+  onboard sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core \
+  pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol
 # 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
 chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo,dialout kiosk
@@ -33,6 +34,8 @@ chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
 chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service wifi-mac.service systemd-timesyncd.service bluetooth.service i2s-mclk.service audio-defaults.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
 chroot "$R" systemctl enable lightdm.service
+# audio server for every user: it moves running apps to a USB sound card as soon as one is plugged in
+chroot "$R" systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
 chroot "$R" systemctl set-default desktop.target   # change with: mode kiosk | mode desktop
 chroot "$R" systemctl mask getty@tty1.service
 # wifi: Debian ships only board-specific nvram files; the AP6212 one is the right generic default
