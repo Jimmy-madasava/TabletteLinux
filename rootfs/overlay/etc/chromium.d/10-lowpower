@@ -1,0 +1,3 @@
+# RK3288 AIO: no usable GPU (Panfrost crashes on this Mali), so Chromium's GPU process only burns CPU emulating one.
+# Pure software rendering measured faster (60 fps) and leaves CPU for the UI and the on-screen keyboard.
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu --disable-dev-shm-usage --disable-smooth-scrolling --disable-background-networking"

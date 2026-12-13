@@ -4,3 +4,21 @@ screen-keyboard-enabled=true
 
 [org/gnome/desktop/input-sources]
 sources=[('xkb', 'fr')]
+
+# Onboard (X11 desktop): XInput2 touch input is not delivered with libinput touchscreens, so keys never register: use plain pointer events ('none')
+[org/onboard/keyboard]
+touch-input='none'
+touch-feedback-enabled=false
+show-secondary-labels=false
+
+[org/onboard/auto-show]
+enabled=true
+
+[org/onboard/window]
+docking-enabled=true
+docking-edge='bottom'
+force-to-top=true
+window-decoration=false
+
+[org/onboard/icon-palette]
+in-use=true

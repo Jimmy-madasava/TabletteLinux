@@ -1,9 +1,9 @@
 #!/bin/sh
-# ES8323 playback defaults: unmute, mid-high volume, route the DAC to the outputs.
+# ES8323 playback defaults: unmute, loud (PCM 0 dB, outputs ~+1.5 dB: 100% was clipping-prone), route the DAC to the outputs.
 for i in $(seq 1 60); do [ -e /proc/asound/card0 ] && break; sleep 0.5; done
 [ -e /proc/asound/card0 ] || exit 0
-amixer -q -c0 sset 'PCM' 90% unmute
-for c in 'Output 1' 'Output 2'; do amixer -q -c0 sset "$c" 80% unmute; done
+amixer -q -c0 sset 'PCM' 100% unmute
+for c in 'Output 1' 'Output 2'; do amixer -q -c0 sset "$c" 94% unmute; done
 for c in 'Left Mixer Left Bypass' 'Left Mixer Right' 'Left Mixer Right Bypass' 'Right Mixer Left' 'Right Mixer Left Bypass' 'Right Mixer Right Bypass'; do
   amixer -q -c0 sset "$c" on 2>/dev/null
 done

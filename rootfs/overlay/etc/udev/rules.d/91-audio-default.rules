@@ -1,0 +1,2 @@
+# re-pick the default sound card whenever one appears or disappears
+SUBSYSTEM=="sound", KERNEL=="card[0-9]*", ACTION=="add|remove", RUN+="/usr/local/sbin/audio-default"
