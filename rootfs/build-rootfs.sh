@@ -35,6 +35,13 @@ chroot "$R" passwd -l kiosk >/dev/null
 chroot "$R" passwd -l root >/dev/null
 echo rk3288-kiosk > "$R/etc/hostname"
 chroot "$R" systemctl enable kiosk.service first-boot-id.service fw-sync.service grow-rootfs.service wifi-mac.service systemd-timesyncd.service bluetooth.service i2s-mclk.service audio-defaults.service NetworkManager.service ssh.service serial-getty@ttyGS0.service
+# printer bridge: binary comes from the printer-bridge release (set PRINTER_BRIDGE_BIN to its armhf build)
+if [ -n "${PRINTER_BRIDGE_BIN:-}" ]; then
+  install -m 0755 "$PRINTER_BRIDGE_BIN" "$R/usr/local/bin/printer-bridge"
+  chroot "$R" systemctl enable printer-bridge.service
+else
+  echo "WARN: PRINTER_BRIDGE_BIN not set, printer-bridge not installed" >&2
+fi
 chroot "$R" systemctl enable lightdm.service
 # audio server for every user: it moves running apps to a USB sound card as soon as one is plugged in
 chroot "$R" systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
