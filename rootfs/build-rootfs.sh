@@ -24,7 +24,7 @@ chroot "$R" apt-get install -y --no-install-recommends \
   libgl1-mesa-dri libegl1 seatd rfkill procps e2fsprogs xwayland locales tzdata busybox-static \
   firmware-brcm80211 zstd dbus-user-session libinput-bin chromium-sandbox systemd-timesyncd bluez-tools libglib2.0-bin dconf-cli \
   xfce4 xfce4-terminal thunar mousepad lightdm lightdm-gtk-greeter xserver-xorg-core xserver-xorg-input-libinput \
-  onboard sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core \
+  onboard at-spi2-core gir1.2-atspi-2.0 sway squeekboard wlr-randr network-manager-gnome policykit-1 dbus-x11 fonts-noto-core \
   pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol
 # 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
