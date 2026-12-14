@@ -43,7 +43,7 @@
 <div class="card"><h2>Journal</h2><button class="sec" onclick="log.textContent=''">Effacer</button><pre id="log"></pre></div>
 
 <script>
-var BASE = window.BRIDGE_URL || "http://127.0.0.1:9100";
+var BASE = window.BRIDGE_URL || (location.protocol.indexOf("http") === 0 ? location.origin : "http://127.0.0.1:9100");
 var log = document.getElementById("log");
 document.getElementById("base").textContent = BASE;
 var SAMPLE = {commands:[
