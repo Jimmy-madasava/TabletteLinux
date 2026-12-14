@@ -4,6 +4,7 @@ After=bluetooth.service fw-sync.service
 Before=NetworkManager.service
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=/usr/local/sbin/wifi-mac
 [Install]
 WantedBy=multi-user.target
