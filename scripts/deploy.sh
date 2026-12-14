@@ -44,7 +44,7 @@ ID=$(A shell 'cat /sys/class/mmc_host/mmc0/mmc0:*/serial' | tr -d '\r\n')
 [ -n "$ID" ] || die "cannot read eMMC serial"
 echo "tablet eMMC serial: $ID   userdata=$UD"
 NEED=$(( $(stat -f %z "$DIST/debian.img.zst" 2>/dev/null || stat -c %s "$DIST/debian.img.zst") * 7 / 1024 ))   # decompressed image is ~6x the .zst; in KiB
-FREE=$(A shell df /data | tail -1 | tr -s ' ' | cut -d' ' -f4 | tr -d '\r')
+FREE=$(A shell 'stat -f -c "%a %S" /data' | tr -d '\r' | awk '{print int($1*$2/1024)}')   # KiB; Android's df prints human units (20.0G)
 echo "free on /data: ${FREE:-?} KiB (need ~$NEED KiB)"
 [ "${FREE:-0}" -gt "$NEED" ] || die "not enough free space on /data"
 

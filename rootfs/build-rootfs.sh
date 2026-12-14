@@ -28,6 +28,8 @@ chroot "$R" apt-get install -y --no-install-recommends \
   pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol
 # 3) our files + users + services
 cp -a "$HERE/overlay/." "$R/"
+chown -R 0:0 "$R/etc" "$R/usr/local"   # overlay keeps the CI runner uid otherwise: sudo then ignores /etc/sudoers.d (uid 1001)
+chmod 0440 "$R/etc/sudoers.d/"*
 chroot "$R" useradd -m -s /bin/bash -G video,audio,input,render,sudo,dialout kiosk
 chroot "$R" passwd -l kiosk >/dev/null
 chroot "$R" passwd -l root >/dev/null
