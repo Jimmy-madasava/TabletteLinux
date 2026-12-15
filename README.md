@@ -36,6 +36,15 @@ Android with `adb root` is required. Connect **one tablet at a time** (they shar
 ./scripts/deploy.sh --release latest      # checks, backup, firmware from the tablet, push, write, verify
 adb reboot recovery                        # starts Linux; reboot normally for Android
 ```
+### Windows
+`scripts\deploy.cmd` is the Windows version of `deploy.sh` (same options, same safety checks). It needs `adb`
+(Android platform-tools in PATH); `zstd` is downloaded automatically and the Release is fetched without `gh`.
+**Experimental, not yet run on a real Windows machine.** Start with a read-only run (writes nothing):
+
+    scripts\deploy.cmd --release latest --default --dry-run
+
+then the same command without `--dry-run`. Connect one tablet at a time; backups go to `backups\<emmc serial>\`.
+
 ### Linux as the default boot (optional)
 `./scripts/deploy.sh --release latest --default` additionally writes Linux into `boot` (the original boot image is saved to
 `backups/<serial>/boot.img` first, with its checksum, and a copy is kept on the tablet in `/data/linux`). The tablet then
