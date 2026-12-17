@@ -40,9 +40,11 @@
 		pwms = <&pwm0 0 25000 PWM_POLARITY_INVERTED>;
 		enable-gpios = <&gpio7 RK_PA2 GPIO_ACTIVE_HIGH>;
 		power-supply = <&vcc_bl>;
-		brightness-levels = <0 8 16 32 48 64 96 128 160 200 255>;
+		/* Capped at ~40% duty (104/255): at full backlight the 5V rail sags and the on-board USB hub
+		 * keeps disabling its ports (printer/keyboard drop out). Measured: 160/160 = 22-33 drops/min, ~100 = ~1/min. */
+		brightness-levels = <0 8 16 32 48 64 80 104>;
 		num-interpolated-steps = <16>;
-		default-brightness-level = <120>;
+		default-brightness-level = <112>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&bl_en>;
 	};
