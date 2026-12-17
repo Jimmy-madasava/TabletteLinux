@@ -37,13 +37,36 @@ Android with `adb root` is required. Connect **one tablet at a time** (they shar
 adb reboot recovery                        # starts Linux; reboot normally for Android
 ```
 ### Windows
-`scripts\deploy.cmd` is the Windows version of `deploy.sh` (same options, same safety checks). It needs `adb`
-(Android platform-tools in PATH); `zstd` is downloaded automatically and the Release is fetched without `gh`.
-**Experimental, not yet run on a real Windows machine.** Start with a read-only run (writes nothing):
+`scripts\deploy.cmd` (which runs `scripts\deploy.ps1`) is the Windows version of `deploy.sh`: same options, same safety checks.
+**Experimental, not yet run on a real Windows machine.**
 
+#### Requirements
+| What | Needed for | Install |
+|---|---|---|
+| Windows 10 or 11, 64-bit | the downloaded `zstd` is 64-bit | |
+| Windows PowerShell 5.1 | runs `deploy.ps1` | built into Windows |
+| Android platform-tools (`adb`) | all communication with the tablet | `winget install Google.PlatformTools`, or unzip [platform-tools](https://developer.android.com/tools/releases/platform-tools) and add the folder to `PATH` |
+| USB ADB driver | Windows must see the tablet | only if `adb devices` shows nothing: install the [Google USB Driver](https://developer.android.com/studio/run/win-usb) (Device Manager > Update driver) or Rockchip's DriverAssitant |
+| These scripts | | `git clone https://github.com/tsiresymila1/rk3288-aio-linux` (Git: `winget install Git.Git`), or *Code > Download ZIP* and unzip |
+| Internet access | Release images and `zstd` | |
+| About 4 GB free disk | images (~400 MB), the decompressed Debian image (in `%TEMP%`, removed afterwards), backups | |
+
+Nothing else: no `gh`, Python or WSL. `zstd` is downloaded into `tools\` on first run if it is not in `PATH`.
+
+On the tablet: Android running, USB debugging enabled and authorised for this PC, `adb root` available, USB data cable.
+
+#### Deploy
+Open a **new** terminal (so `PATH` is up to date) in the repository folder:
+
+    adb devices
     scripts\deploy.cmd --release latest --default --dry-run
 
-then the same command without `--dry-run`. Connect one tablet at a time; backups go to `backups\<emmc serial>\`.
+`adb devices` must list exactly one device, the tablet. Unplug phones, or run `set ANDROID_SERIAL=<serial>` first.
+The dry run downloads the images and checks the tablet without writing anything. If it passes, run the same command
+without `--dry-run`. Leave out `--default` to keep Android as the default boot (start Linux with `adb reboot recovery`).
+
+Backups go to `backups\<emmc serial>\`: **keep that folder**, it holds the only copy of the tablet's original partitions.
+There is no Windows version of `restore.sh` yet. With `--default`, `android-boot --yes` on the tablet puts Android back.
 
 ### Linux as the default boot (optional)
 `./scripts/deploy.sh --release latest --default` additionally writes Linux into `boot` (the original boot image is saved to
